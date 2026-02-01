@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SVP Chatbot | Login</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}?v=3">
+  <style>
+    .alert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #f8d7da;
+      color: #721c24;
+      padding: 15px 20px;
+      border-radius: 8px;
+      border: 1px solid #f5c6cb;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+      display: none;
+      max-width: 400px;
+      text-align: center;
+    }
+    .alert.show {
+      display: block;
+      animation: slideDown 0.3s ease-in-out;
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+
+  <div class="auth-left">
+    <h1>🎓 Sri Venkateshwara Polytechnic</h1>
+    <p>Your intelligent college assistant. Get instant answers about courses, fees, exams, and more.</p>
+  </div>
+
+  <div class="auth-right card">
+    <div class="card-head">
+      <h2>Welcome Back</h2>
+      <p class="muted">Sign in to continue your conversation</p>
+    </div>
+
+    <form id="loginForm" method="POST" class="auth-form">
+      <input type="email" id="email" name="email" placeholder="Enter your email" required>
+      <div class="password-container">
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        <span class="password-toggle" id="passwordToggle">👁️</span>
+      </div>
+      <button type="submit" class="primary">Sign In</button>
+    </form>
+
+    <p class="muted">Don't have an account? <a href="/signup">Sign Up</a> | <a href="#" onclick="openForgotPassword(event)" style="color: #0066cc;">Forgot Password?</a></p>
+    <p class="muted" style="margin-top: 12px; text-align: center; border-top: 1px solid #eef4ff; padding-top: 12px;">
+      <a href="/admin/login" style="color: #d4af37; font-weight: 600;">Admin Panel</a>
+    </p>
+  </div>
+
+</div>
+
+<!-- Forgot Password Modal -->
+<div id="forgotPasswordModal" class="modal">
+  <div class="modal-content" style="width: 90%; max-width: 400px;">
+    <span class="close" onclick="closeForgotPassword()">&times;</span>
+    <h2 style="margin-bottom: 20px;">Reset Your Password</h2>
+    
+    <div id="step1" class="modal-step">
+      <p style="margin-bottom: 15px; color: #666;">Enter your email address to receive an OTP code</p>
+      <input type="email" id="resetEmail" placeholder="Enter your email" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px; box-sizing: border-box;">
+      <button onclick="sendOTP()" class="primary" style="width: 100%; padding: 10px;">Send OTP</button>
+      <div id="step1Error" style="color: #dc3545; margin-top: 10px; font-size: 14px; display: none;"></div>
+    </div>
+
+    <div id="step2" class="modal-step" style="display: none;">
+      <p style="margin-bottom: 15px; color: #666;">Enter the OTP code sent to your email</p>
+      <input type="text" id="otpCode" placeholder="Enter 6-digit OTP" maxlength="6" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px; box-sizing: border-box; text-align: center; font-size: 18px; letter-spacing: 5px;">
+      <input type="password" id="newPassword" placeholder="Enter new password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px; box-sizing: border-box;">
+      <button onclick="resetPassword()" class="primary" style="width: 100%; padding: 10px;">Reset Password</button>
+      <button onclick="goBackStep1()" style="width: 100%; padding: 10px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">Back</button>
+      <div id="step2Error" style="color: #dc3545; margin-top: 10px; font-size: 14px; display: none;"></div>
+    </div>
+
+    <div id="step3" class="modal-step" style="display: none; text-align: center;">
+      <p style="color: #28a745; margin-bottom: 20px; font-size: 16px;">✓ Password reset successfully!</p>
+      <p style="color: #666; margin-bottom: 20px;">You can now login with your new password.</p>
+      <button onclick="closeForgotPassword()" class="primary" style="width: 100%; padding: 10px;">Back to Login</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .modal.show {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .modal-content {
+    background-color: #fefefe;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    position: relative;
+  }
+
+  .close {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #aaa;
+  }
+
+  .close:hover,
+  .close:focus {
+    color: black;
+  }
+
+  .modal-step {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+</style>
+
+<div class="alert" id="alert"></div>
+
+<script>
+  // Toggle password visibility
+  document.getElementById('passwordToggle').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      this.textContent = '😨';
+    } else {
+      passwordInput.type = 'password';
+      this.textContent = '👁️';
+    }
+  });
+
+  // Handle form submission
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    // Submit form via fetch to handle errors
+    fetch('/', {
+      method: 'POST',
+      body: new FormData(this),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(response => {
+      if (response.ok && response.redirected) {
+        window.location.href = response.url;
+      } else if (response.status === 401 || response.status === 400) {
+        showAlert('Invalid username or password');
+      } else {
+        window.location.href = response.url;
+      }
+    }).catch(error => {
+      showAlert('An error occurred. Please try again.');
+    });
+  });
+
+  function showAlert(message) {
+    const alert = document.getElementById('alert');
+    alert.textContent = message;
+    alert.classList.add('show');
+    
+    setTimeout(() => {
+      alert.classList.remove('show');
+    }, 4000);
+  }
+
+  // Forgot Password Functions
+  function openForgotPassword(e) {
+    e.preventDefault();
+    const modal = document.getElementById('forgotPasswordModal');
+    modal.classList.add('show');
+    document.getElementById('step1').style.display = 'block';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('resetEmail').value = '';
+    document.getElementById('otpCode').value = '';
+    document.getElementById('newPassword').value = '';
+  }
+
+  function closeForgotPassword() {
+    const modal = document.getElementById('forgotPasswordModal');
+    modal.classList.remove('show');
+    document.getElementById('step1Error').style.display = 'none';
+    document.getElementById('step2Error').style.display = 'none';
+  }
+
+  function sendOTP() {
+    const email = document.getElementById('resetEmail').value.trim();
+    const errorDiv = document.getElementById('step1Error');
+    errorDiv.style.display = 'none';
+
+    if (!email) {
+      errorDiv.textContent = 'Please enter your email';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    fetch('/api/forgot-password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: email })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('step1').style.display = 'none';
+        document.getElementById('step2').style.display = 'block';
+      } else {
+        errorDiv.textContent = data.error || 'Failed to send OTP';
+        errorDiv.style.display = 'block';
+      }
+    })
+    .catch(error => {
+      errorDiv.textContent = 'An error occurred. Please try again.';
+      errorDiv.style.display = 'block';
+    });
+  }
+
+  function goBackStep1() {
+    document.getElementById('step1').style.display = 'block';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step2Error').style.display = 'none';
+  }
+
+  function resetPassword() {
+    const email = document.getElementById('resetEmail').value.trim();
+    const otp = document.getElementById('otpCode').value.trim();
+    const password = document.getElementById('newPassword').value.trim();
+    const errorDiv = document.getElementById('step2Error');
+    errorDiv.style.display = 'none';
+
+    if (!otp || !password) {
+      errorDiv.textContent = 'Please enter OTP and new password';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    if (password.length < 6) {
+      errorDiv.textContent = 'Password must be at least 6 characters';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    fetch('/api/reset-password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ 
+        email: email,
+        otp: otp,
+        password: password
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('step3').style.display = 'block';
+      } else {
+        errorDiv.textContent = data.error || 'Failed to reset password';
+        errorDiv.style.display = 'block';
+      }
+    })
+    .catch(error => {
+      errorDiv.textContent = 'An error occurred. Please try again.';
+      errorDiv.style.display = 'block';
+    });
+  }
+
+  // Close modal when clicking outside
+  window.onclick = function(event) {
+    const modal = document.getElementById('forgotPasswordModal');
+    if (event.target == modal) {
+      closeForgotPassword();
+    }
+  }
+</script>
+
+</body>
+</html>

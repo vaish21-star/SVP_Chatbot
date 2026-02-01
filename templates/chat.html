@@ -1,0 +1,58 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}?v=3">
+<script src="{{ url_for('static', filename='js/chat.js') }}?v=3"></script>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo">🎓 <span>SVP</span></div>
+      <div class="subtitle">Sri Venkateshwara Polytechnic</div>
+    </div>
+
+    <div class="threads">
+      <div class="threads-header">Saved Chats</div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <button class="save-btn" onclick="newChat()" style="background:#fff;color:var(--accent);border:1px solid rgba(91,70,246,0.12);">+ New Chat</button>
+      </div>
+      <div id="threads" class="threads-list"></div>
+      <div class="save-row">
+        <input id="threadName" placeholder="Save name">
+        <button class="save-btn" onclick="saveThread()">Save</button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-block">
+        <div class="user-left">
+          <div class="avatar">🧑</div>
+          <div class="user-name">{{ user }}</div>
+        </div>
+        <a href="/logout" class="logout">Logout</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-header">
+      <h2>Campus Assistant</h2>
+      <p class="chat-sub">Ask about courses, fees, exams, holidays, or contacts</p>
+    </header>
+
+    <div id="messages" class="messages">
+      {% for m in history %}
+        <div class="bubble {{ m[1] }}">{{ m[0] }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="input-area">
+      <input id="msg" placeholder="Type your message..." onkeydown="if(event.key==='Enter') send()">
+      <button class="send-btn" onclick="send()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 21L23 12L2 3V10L17 12L2 14V21Z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </main>
+</div>

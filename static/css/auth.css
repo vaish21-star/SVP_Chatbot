@@ -1,0 +1,24 @@
+.auth-root{--accent:#5b46f6;--bg:#f7f9ff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial}
+.auth-container{display:flex;height:100vh;background:var(--bg)}
+.auth-left{flex:1;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center}
+.auth-left h1{font-size:34px;margin-bottom:8px;font-family:Poppins, Inter, sans-serif;color:#fff}
+.auth-left p{opacity:0.95;max-width:380px;color:rgba(255,255,255,0.95)}
+.auth-right{flex:1;display:flex;flex-direction:column;justify-content:center;padding:70px}
+.card{background:#fff;padding:30px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+.card-head h2{margin:0;font-family:Poppins, Inter, sans-serif;color:#0b1220}
+.muted{color:#475569;margin-top:8px}
+.auth-form{margin-top:16px;display:flex;flex-direction:column}
+.auth-form input{padding:12px;margin-bottom:12px;border-radius:10px;border:1px solid #eef4ff;color:#0b1220}
+.password-container{position:relative;margin-bottom:12px}
+.password-container input{width:100%;padding-right:40px}
+.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;user-select:none}
+.primary{padding:12px;border-radius:10px;background:linear-gradient(90deg,#5b46f6,#8b5cf6);color:#fff;border:none;font-weight:600}
+.primary:hover{opacity:0.95}
+.auth-right .muted a{color:#5b46f6;text-decoration:none}
+
+@media (max-width:900px){
+	.auth-container{flex-direction:column}
+	.auth-left{padding:28px}
+	.auth-right{padding:20px}
+}

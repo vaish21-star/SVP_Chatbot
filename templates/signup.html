@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SVP Chatbot | Signup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}?v=3">
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-left">
+    <h1>Create Account</h1>
+    <p>Join the AI-powered college assistant</p>
+  </div>
+
+  <div class="auth-right card">
+    <div class="card-head">
+      <h2>Create Account</h2>
+    </div>
+
+    <form method="POST" class="auth-form">
+      <input name="name" placeholder="Full Name" required>
+      <input name="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button class="primary">Create Account</button>
+    </form>
+
+    <p class="muted">Already have an account? <a href="/">Sign In</a></p>
+  </div>
+</div>
+
+</body>
+</html>

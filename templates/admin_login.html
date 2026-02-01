@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SVP Chatbot | Admin Login</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}?v=3">
+  <style>
+    .alert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #f8d7da;
+      color: #721c24;
+      padding: 15px 20px;
+      border-radius: 8px;
+      border: 1px solid #f5c6cb;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+      display: none;
+      max-width: 400px;
+      text-align: center;
+    }
+    .alert.show {
+      display: block;
+      animation: slideDown 0.3s ease-in-out;
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+    .admin-badge {
+      background: #d4af37;
+      color: #000;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+
+  <div class="auth-left">
+    <h1>🎓 Sri Venkateshwara Polytechnic</h1>
+    <p>Admin Panel - Manage college information and chatbot content</p>
+  </div>
+
+  <div class="auth-right card">
+    <div class="card-head">
+      <span class="admin-badge">👨‍💼 ADMIN</span>
+      <h2>Admin Login</h2>
+      <p class="muted">Sign in to manage college information</p>
+    </div>
+
+    <form id="adminLoginForm" method="POST" class="auth-form">
+      <input type="text" id="username" name="username" placeholder="Enter admin username" required>
+      <div class="password-container">
+        <input type="password" id="password" name="password" placeholder="Enter admin password" required>
+        <span class="password-toggle" id="passwordToggle">👁️</span>
+      </div>
+      <button type="submit" class="primary">Sign In</button>
+    </form>
+
+    <p class="muted"><a href="/">Back to User Login</a></p>
+  </div>
+
+</div>
+
+<div class="alert" id="alert"></div>
+
+<script>
+  // Toggle password visibility
+  document.getElementById('passwordToggle').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      this.textContent = '😨';
+    } else {
+      passwordInput.type = 'password';
+      this.textContent = '👁️';
+    }
+  });
+
+  // Handle form submission
+  document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    // Submit form via fetch to handle errors
+    fetch('/admin/login', {
+      method: 'POST',
+      body: new FormData(this),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(response => {
+      if (response.ok && response.redirected) {
+        window.location.href = response.url;
+      } else if (response.status === 401 || response.status === 400) {
+        showAlert('Invalid admin credentials');
+      } else {
+        window.location.href = response.url;
+      }
+    }).catch(error => {
+      showAlert('An error occurred. Please try again.');
+    });
+  });
+
+  function showAlert(message) {
+    const alert = document.getElementById('alert');
+    alert.textContent = message;
+    alert.classList.add('show');
+    
+    setTimeout(() => {
+      alert.classList.remove('show');
+    }, 4000);
+  }
+</script>
+
+</body>
+</html>
