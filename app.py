@@ -703,10 +703,12 @@ def ask():
                 if questions:
                     best = process.extractOne(msg, questions, scorer=fuzz.token_set_ratio)
 
+                handled = False
                 if best and best[1] > 70:
                     # return matched answer
                     mapping = {q[0]: q[1] for q in data}
                     reply = mapping.get(best[0], "Sorry, I couldn't find a suitable answer.")
+                    handled = True
                 else:
                     # If no Q&A match, try to find matching files (documents, results, etc.)
                     cur.execute("SELECT id, original_name, stored_name, mime_type, category, description FROM files ORDER BY created_at DESC")
@@ -777,7 +779,9 @@ def ask():
                                 return jsonify({"reply": reply_text, "files": filtered_files})
                 
                 # If we get here and intent is documents, handle it
-                if intent == 'documents':
+                if handled:
+                    pass
+                elif intent == 'documents':
                     # Fetch files from database
                     cur.execute("SELECT id, original_name, stored_name, mime_type, category, description FROM files ORDER BY created_at DESC")
                     files_list = cur.fetchall()
